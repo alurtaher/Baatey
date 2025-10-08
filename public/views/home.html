@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baatey - Chat</title>
+    <link rel="stylesheet" href="../css/home.css">
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Sidebar: Contacts and Groups -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <h1>Baatey</h1>
+                </div>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" id="search-input" placeholder="Search contacts or groups...">
+            </div>
+            <div class="sidebar-body">
+                <div class="no-results" id="no-results">No contacts found</div>
+                <div class="contact active" data-chat="Friend 1" onclick="selectChat('Friend 1')">
+                    <img src="https://via.placeholder.com/40" alt="Profile">
+                    <div class="contact-info">
+                        <h3>Friend 1</h3>
+                        <p>Hey! How's it going?</p>
+                    </div>
+                </div>
+                <div class="contact" data-chat="Friend 2" onclick="selectChat('Friend 2')">
+                    <img src="https://via.placeholder.com/40" alt="Profile">
+                    <div class="contact-info">
+                        <h3>Friend 2</h3>
+                        <p>Let's meet up!</p>
+                    </div>
+                </div>
+                <div class="contact group" data-chat="Study Group" onclick="selectChat('Study Group')">
+                    <div class="group-icon">G</div>
+                    <div class="contact-info">
+                        <h3>Study Group</h3>
+                        <p>Project discussion tomorrow</p>
+                    </div>
+                </div>
+                <div class="contact" data-chat="Friend 3" onclick="selectChat('Friend 3')">
+                    <img src="https://via.placeholder.com/40" alt="Profile">
+                    <div class="contact-info">
+                        <h3>Friend 3</h3>
+                        <p>Check out this link!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <h2 id="chat-title">Friend 1</h2>
+            </div>
+            <div class="chat-body" id="chat-body">
+                <!-- Messages will be added here -->
+            </div>
+            <div class="chat-footer">
+                <input type="file" id="file-input" accept="image/*,video/*,.pdf,.doc,.docx" multiple>
+                <div class="attach-btn" onclick="document.getElementById('file-input').click()">📎</div>
+                <input type="text" id="message-input" placeholder="Type a message..." />
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+    <!-- Modal for Media Preview -->
+    <div class="modal" id="media-modal">
+        <div class="modal-content">
+            <div class="modal-close" onclick="closeModal()">×</div>
+            <div id="modal-media"></div>
+        </div>
+    </div>
+
+   <script src="../js/home.js"></script>
+</body>
+</html>
