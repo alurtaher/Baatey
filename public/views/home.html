@@ -4,13 +4,471 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Baatey - Chat</title>
-    <link rel="stylesheet" href="../css/home.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1e1e2e, #2a2a3e);
+            overflow: hidden;
+        }
+
+        .chat-container {
+            max-width: 1200px;
+            width: 100%;
+            height: 80vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sidebar {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.05);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            border-radius: 20px 0 0 20px;
+        }
+
+        .sidebar-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header .profile-photo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-header .profile-photo:hover {
+            transform: scale(1.1);
+        }
+
+        .sidebar-header .profile-placeholder {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d1d1d6;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-header .profile-placeholder:hover {
+            transform: scale(1.1);
+        }
+
+        .sidebar-header .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(90deg, #6b48ff, #00ddeb);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-search {
+            padding: 10px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-search input {
+            width: 100%;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .sidebar-search input:focus {
+            outline: none;
+            border-color: #6b48ff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-search input::placeholder {
+            color: #a0a0a5;
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .contact {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .contact:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .contact.active {
+            background: rgba(107, 72, 255, 0.2);
+        }
+
+        .contact img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            object-fit: cover;
+        }
+
+        .contact.group div.group-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            background: #6b48ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-info h3 {
+            color: #d1d1d6;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .contact-info p {
+            color: #a0a0a5;
+            font-size: 12px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #a0a0a5;
+            font-size: 14px;
+            padding: 20px;
+            display: none;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            color: #d1d1d6;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            margin-bottom: 5px;
+        }
+
+        .message.sent {
+            background: linear-gradient(90deg, #6b48ff, #00ddeb);
+            align-self: flex-end;
+            color: #fff;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.received {
+            background: rgba(255, 255, 255, 0.15);
+            align-self: flex-start;
+            color: #d1d1d6;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message .timestamp {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message img, .message video {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .message .file {
+            color: #d1d1d6;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .message .file::before {
+            content: '📄';
+            font-size: 16px;
+        }
+
+        .chat-footer {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-footer input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .chat-footer input[type="text"]:focus {
+            outline: none;
+            border-color: #6b48ff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-footer input[type="text"]::placeholder {
+            color: #a0a0a5;
+        }
+
+        .chat-footer input[type="file"] {
+            display: none;
+        }
+
+        .chat-footer .attach-btn {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #d1d1d6;
+            font-size: 16px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .chat-footer .attach-btn:hover {
+            border-color: #6b48ff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-footer button {
+            padding: 12px 20px;
+            background: linear-gradient(90deg, #6b48ff, #00ddeb);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .chat-footer button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(107, 72, 255, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            color: #d1d1d6;
+            text-align: center;
+        }
+
+        .modal-content img, .modal-content video {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 10px;
+        }
+
+        .modal-content .profile-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+        }
+
+        .modal-content .profile-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #d1d1d6;
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 auto 20px;
+        }
+
+        .modal-content h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            font-size: 16px;
+            color: #a0a0a5;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: #6b48ff;
+            color: #fff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #00ddeb;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: 90vh;
+                margin: 10px;
+            }
+            .sidebar {
+                width: 100%;
+                height: 30%;
+                border-radius: 20px 20px 0 0;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .chat-area {
+                height: 70%;
+            }
+            .message {
+                max-width: 80%;
+            }
+            .message img, .message video {
+                max-height: 150px;
+            }
+            .sidebar-search {
+                padding: 10px;
+            }
+            .modal-content img, .modal-content video {
+                max-height: 70vh;
+            }
+            .modal-content .profile-img, .modal-content .profile-placeholder {
+                width: 80px;
+                height: 80px;
+            }
+            .modal-content .profile-placeholder {
+                font-size: 28px;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="chat-container">
         <!-- Sidebar: Contacts and Groups -->
         <div class="sidebar">
             <div class="sidebar-header">
+                <div id="profile-container"></div>
                 <div class="logo">
                     <h1>Baatey</h1>
                 </div>
@@ -66,14 +524,251 @@
             </div>
         </div>
     </div>
-    <!-- Modal for Media Preview -->
-    <div class="modal" id="media-modal">
+    <!-- Modal for Media and Profile -->
+    <div class="modal" id="modal">
         <div class="modal-content">
             <div class="modal-close" onclick="closeModal()">×</div>
-            <div id="modal-media"></div>
+            <div id="modal-content"></div>
         </div>
     </div>
 
-   <script src="../js/home.js"></script>
+    <script>
+        // Mock data
+        const currentUser = {
+            name: 'You',
+            profilePhoto: '', // Empty to test blank placeholder
+            status: 'Available'
+        };
+        const chats = {
+            'Friend 1': [
+                { id: 1, sender: 'Friend 1', content: 'Hey! How are you?', timestamp: '2025-10-08 13:45' },
+                { id: 2, sender: currentUser.name, content: 'Doing great, thanks!', timestamp: '2025-10-08 13:46' },
+                { id: 3, sender: 'Friend 1', content: 'Wanna catch up later?', timestamp: '2025-10-08 13:47' },
+            ],
+            'Friend 2': [
+                { id: 1, sender: 'Friend 2', content: 'Yo, you free this weekend?', timestamp: '2025-10-08 12:30' },
+            ],
+            'Study Group': [
+                { id: 1, sender: 'Member 1', content: 'Project meeting at 5 PM', timestamp: '2025-10-08 11:00' },
+                { id: 2, sender: currentUser.name, content: 'Sounds good!', timestamp: '2025-10-08 11:05' },
+            ],
+            'Friend 3': [
+                { id: 1, sender: 'Friend 3', content: 'Check this out: [link]', timestamp: '2025-10-08 10:15' },
+            ]
+        };
+
+        let currentChat = 'Friend 1';
+
+        function displayMessages(messages) {
+            const chatBody = document.getElementById('chat-body');
+            if (!chatBody) {
+                console.error('Chat body element not found');
+                return;
+            }
+            chatBody.innerHTML = '';
+            messages.forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', message.sender === currentUser.name ? 'sent' : 'received');
+                if (message.type === 'image') {
+                    messageElement.innerHTML = `
+                        <img src="${message.content}" alt="Image" onclick="openModal('image', '${message.content}')">
+                        <div class="timestamp">${message.timestamp}</div>
+                    `;
+                } else if (message.type === 'video') {
+                    messageElement.innerHTML = `
+                        <video src="${message.content}" controls onclick="openModal('video', '${message.content}')"></video>
+                        <div class="timestamp">${message.timestamp}</div>
+                    `;
+                } else if (message.type === 'document') {
+                    messageElement.innerHTML = `
+                        <div class="file">${message.content}</div>
+                        <div class="timestamp">${message.timestamp}</div>
+                    `;
+                } else {
+                    messageElement.innerHTML = `
+                        <div>${message.content}</div>
+                        <div class="timestamp">${message.timestamp}</div>
+                    `;
+                }
+                chatBody.appendChild(messageElement);
+            });
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function openModal(type, src) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            if (!modal || !modalContent) {
+                console.error('Modal or modal content element not found');
+                return;
+            }
+            modalContent.innerHTML = type === 'image'
+                ? `<img src="${src}" alt="Media">`
+                : `<video src="${src}" controls autoplay></video>`;
+            modal.style.display = 'flex';
+        }
+
+        function openProfileModal() {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            if (!modal || !modalContent) {
+                console.error('Modal or modal content element not found');
+                return;
+            }
+            const profileImage = currentUser.profilePhoto
+                ? `<img src="${currentUser.profilePhoto}" alt="Profile" class="profile-img">`
+                : `<div class="profile-placeholder">${currentUser.name.charAt(0)}</div>`;
+            modalContent.innerHTML = `
+                ${profileImage}
+                <h2>${currentUser.name}</h2>
+                <p>Status: ${currentUser.status}</p>
+            `;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            if (!modal || !modalContent) {
+                console.error('Modal or modal content element not found');
+                return;
+            }
+            modal.style.display = 'none';
+            modalContent.innerHTML = '';
+        }
+
+        function selectChat(chatName) {
+            if (!chatName) {
+                console.error('Invalid chat name');
+                return;
+            }
+            currentChat = chatName;
+            document.getElementById('chat-title').textContent = chatName;
+            const contacts = document.querySelectorAll('.contact');
+            contacts.forEach(contact => contact.classList.remove('active'));
+            const selectedContact = document.querySelector(`[data-chat="${chatName}"]`);
+            if (selectedContact) {
+                selectedContact.classList.add('active');
+                selectedContact.style.display = 'flex';
+            } else {
+                console.warn(`Contact with data-chat="${chatName}" not found`);
+            }
+            displayMessages(chats[chatName] || []);
+        }
+
+        function filterContacts(term) {
+            const contacts = document.querySelectorAll('.contact');
+            const noResults = document.getElementById('no-results');
+            let visibleCount = 0;
+
+            contacts.forEach(contact => {
+                const nameElement = contact.querySelector('h3');
+                const previewElement = contact.querySelector('p');
+                if (!nameElement || !previewElement) {
+                    console.warn('Contact missing h3 or p element:', contact);
+                    return;
+                }
+                const name = nameElement.textContent.toLowerCase();
+                const preview = previewElement.textContent.toLowerCase();
+                if (name.includes(term) || preview.includes(term)) {
+                    contact.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    contact.style.display = 'none';
+                }
+            });
+
+            noResults.style.display = visibleCount === 0 && term ? 'block' : 'none';
+        }
+
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            Array.from(files).forEach(file => {
+                const timestamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+                const newMessage = {
+                    id: (chats[currentChat]?.length || 0) + 1,
+                    sender: currentUser.name,
+                    timestamp,
+                };
+
+                if (file.type.startsWith('image/')) {
+                    newMessage.type = 'image';
+                    newMessage.content = URL.createObjectURL(file);
+                } else if (file.type.startsWith('video/')) {
+                    newMessage.type = 'video';
+                    newMessage.content = URL.createObjectURL(file);
+                } else {
+                    newMessage.type = 'document';
+                    newMessage.content = file.name;
+                }
+
+                if (!chats[currentChat]) chats[currentChat] = [];
+                chats[currentChat].push(newMessage);
+            });
+
+            displayMessages(chats[currentChat]);
+            event.target.value = ''; // Reset file input
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            if (!input) {
+                console.error('Message input element not found');
+                return;
+            }
+            const content = input.value.trim();
+            if (content) {
+                const newMessage = {
+                    id: (chats[currentChat]?.length || 0) + 1,
+                    sender: currentUser.name,
+                    content,
+                    timestamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+                };
+                if (!chats[currentChat]) chats[currentChat] = [];
+                chats[currentChat].push(newMessage);
+                displayMessages(chats[currentChat]);
+                input.value = '';
+            }
+        }
+
+        function renderProfilePhoto() {
+            const profileContainer = document.getElementById('profile-container');
+            if (!profileContainer) {
+                console.error('Profile container element not found');
+                return;
+            }
+            if (currentUser.profilePhoto) {
+                profileContainer.innerHTML = `<img src="${currentUser.profilePhoto}" alt="Profile" class="profile-photo" onclick="openProfileModal()">`;
+            } else {
+                profileContainer.innerHTML = `<div class="profile-placeholder" onclick="openProfileModal()">${currentUser.name.charAt(0)}</div>`;
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            filterContacts(term);
+        });
+
+        document.getElementById('message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        document.getElementById('file-input').addEventListener('change', handleFileUpload);
+
+        // Initialize chat
+        window.onload = () => {
+            renderProfilePhoto();
+            if (chats[currentChat]) {
+                displayMessages(chats[currentChat]);
+            } else {
+                console.warn('Initial chat not found:', currentChat);
+            }
+        };
+    </script>
 </body>
 </html>
